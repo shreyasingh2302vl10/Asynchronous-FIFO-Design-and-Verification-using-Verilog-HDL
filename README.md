@@ -6,7 +6,7 @@ This repo contains verilog code for an asynchronous FIFO.
 
 - FIFO stands for "First-In, First-Out." It is a type of data structure or buffer in which the first data element added (the "first in") is the first one to be removed (the "first out"). This structure is commonly used in scenarios where order of operations is important.
 - Async FIFO, or Asynchronous FIFO, is a FIFO buffer where the read and write operations are controlled by independent clock domains. This means that the writing process and the reading process are driven by different clocks, which are not synchronized. Async FIFOs are used to safely transfer data between these asynchronous clock domains.
-- <img src=".\Assets\FIFO_in_system.png" alt="Alt Text" width="500">
+
 - Async FIFOs are used in various applications where data needs to be transferred between two parts of a system that operate on different clock frequencies. Some common use cases include:
 
     - Interfacing between different clock domains: For example, transferring data between a high-speed processing unit and a slower peripheral.
@@ -18,7 +18,6 @@ This repo contains verilog code for an asynchronous FIFO.
 
 The block diagram of async. FIFO that is implemented in this repo is given below. Thin lines represent single bit signal where as thisck lines represent multi-bit signal.
 
-<img src=".\Assets\Async_FIFO.png" alt="Alt Text" width="900">
 
 ### Read and Write Operations
 
@@ -73,68 +72,4 @@ For implementing this FIFO, I have divided the design into 5 modules:-
 4. **``rptr_empty.v``**: This modlue consist of the logic for the Read pointer handler. It is completely synchronized by read clock and consist of the logic for generation of FIFO empty signal.
 5. **``wptr_empty.v``**: This modlue consist of the logic for the Write pointer handler. It is completely synchronized by write clock and consist of the logic for generation of FIFO full signal.
 
-#### FIFO.v
 
-[./Verilog_code/FIFO.v](/Verilog_Code/FIFO.v) is the code of this module. This module is a FIFO implementation with configurable data and address sizes. It consists of a memory module, read and write pointer handling modules, and read and write pointer synchronization modules. The read and write pointers are synchronized to the respective clock domains, and the read and write pointers are checked for empty and full conditions, respectively. The FIFO memory module stores the data and handles the read and write operations.The RTL schematics of this module is given below. 
-
-<img src=".\Assets\FIFO_RTL.png" alt="Alt Text" width="900">
-
-
-#### FIFO_memory.v
-
-[./Verilog_code/FIFO_memory.v](/Verilog_Code/FIFO_memory.v) is the code of this module. The module has a memory array (``mem``) with a depth of ``2^ADDR_SIZE``. The read and write addresses are used to access the memory array. The write clock enable (``wclk_en``) and write full (``wfull``) signals are used to control the writing process. The write data is stored in the memory array on the rising edge of the write clock (``wclk``). The RTL schematics of this module is given below. 
-
-<img src=".\Assets\FIFO_memory_RTL.png" alt="Alt Text" width="600">
-
-#### two_ff_sync.v
-
-[./Verilog_code/two_ff_sync.v](/Verilog_Code/two_ff_sync.v) is the code of this module. The module has two flip-flops, ``q1`` and ``q2``, which store the input data (``din``) of size ``SIZE``. On each clock cycle, the data is shifted from ``q1`` to ``q2``, and new data is loaded into ``q1``. The reset signal (``rst_n``) is active low, meaning the FIFO is reset when ``rst_n`` is low. The RTL schematics of this module is given below. 
-
-<img src=".\Assets\2_ff_sync_RTL.png" alt="Alt Text" width="500">
-
-#### rptr_empty.v
-
-[./Verilog_code/rprt_empty.v](/Verilog_Code/rprt_empty.v) is the code of this module. The module implements a read pointer for a FIFO with an empty flag. The read pointer is implemented in grey code to avoid glitches when transitioning clock domains. The read pointer is incremented based on the read increment signal and the empty flag. The empty flag is set when the read pointer is equal to the write pointer, indicating that the FIFO is empty. The read pointer and empty flag are updated on each clock cycle, and the read address is calculated from the read pointer. The RTL schematics of this module is given below. 
-
-<img src=".\Assets\rptr_empty_RTL.png" alt="Alt Text" width="800">
-
-#### wptr_full.v
-
-[./Verilog_code/wprt_full.v](/Verilog_Code/wprt_full.v) is the code of this module. The module implements a write pointer for a FIFO with a full flag. The write pointer is implemented in gray code to avoid glitches when transitioning between clock domains. The write pointer is incremented based on the write increment signal and the full flag. The full flag is set when the write pointer is equal to the read pointer, indicating that the FIFO is full. The write pointer and full flag are updated on each clock cycle, and the write address is calculated from the write pointer. The RTL schematics of this module is given below. 
-
-<img src=".\Assets\wptr_full_RTL.png" alt="Alt Text" width="800">
-
-## Testbench Case Implementation
-
-[./Verilog_code/FIFO_tb.v](/Verilog_Code/FIFO_tb.v) is the code of this module. The testbench for the FIFO module generates random data and writes it to the FIFO, then reads it back and compares the results. The testbench includes three test cases:-
-
-1. Write data and read it back.
-2. Write data to make the FIFO full and try to write more data.
-3. Read data from an empty FIFO and try to read more data. 
-
-The testbench uses clock signals for writing and reading, and includes reset signals to initialize the FIFO. The testbench finishes after running the test cases.
-
-### Waveforms
-
-<img src=".\Assets\tb_1.png" alt="Alt Text" width="800">
-<img src=".\Assets\tb_2.png" alt="Alt Text" width="800">
-<img src=".\Assets\tb_3.png" alt="Alt Text" width="800">
-
-## Results
-
-The asynchronous FIFO design was tested using a testbench. The following key results were observed:-
-
-1. **Correct Data Storage and Retrieval**: The FIFO correctly stored data when written to and retrieved the exact same data when read from. This was validated across multiple test cases with varying data patterns.
-2. **Full and Empty Conditions**: The FIFO accurately indicated full and empty conditions. When the FIFO was full, additional write operations were correctly prevented, and when the FIFO was empty, additional read operations were correctly halted.
-
-## Conclusion
-
-The design and implementation of the asynchronous FIFO were successful, demonstrating reliable data storage and retrieval between asynchronous clock domains. The use of gray code counters ensured proper synchronization, and the module's behavior in full and empty conditions was as expected. The testbench validated the FIFO's functionality across different scenarios, proving the design's correctness and efficiency.
-
-While simulations confirmed the functional aspects of the design, it is important to note that metastability issues cannot be fully tested through simulations alone. Metastability is a physical phenomenon that occurs in actual hardware, and its mitigation relies on proper design techniques like the use of synchronizers and careful consideration of setup and hold times.
-
-Overall, the asynchronous FIFO design is well-suited for applications requiring data transfer between different clock domains, ensuring data integrity and synchronization. Future work could involve implementing the design on actual hardware to observe real-world behavior and further testing under varied clock frequencies and data patterns to ensure robust performance.
-
-## References
-1. [Sunburst Design: Simulation and Synthesis Techniques for Asynchronous FIFO Design](http://www.sunburst-design.com/papers/CummingsSNUG2002SJ_FIFO1.pdf)
-2. [VLSI verify Blog - Asynchronous FIFO](https://vlsiverify.com/verilog/verilog-codes/asynchronous-fifo/)
